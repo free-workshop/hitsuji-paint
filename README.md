@@ -57,7 +57,7 @@ GAS_URL: 'https://script.google.com/macros/s/xxxxxxxx/exec',
 
 | 変えたいこと | 場所 |
 |---|---|
-| 応募締切（現在：12/31 23:59） | `index.html` の `CONFIG.DEADLINE` と `gas/Code.gs` の `DEADLINE`（両方そろえる） |
+| 応募締切（現在：2027/1/3 18:30ちょうどに終了） | `index.html` の `CONFIG.DEADLINE` と `gas/Code.gs` の `DEADLINE`（両方そろえる） |
 | 時間枠・日付 | `index.html` の `DAYS` / `TIMES` と `gas/Code.gs` の `DAYS` / `TIMES`（両方そろえる） |
 | 携帯キャリアの選択肢 | `index.html` の `CARRIERS` と `gas/Code.gs` の `CARRIERS`（両方そろえる） |
 | 受付番号の頭文字 | `index.html` の `CONFIG.RECEIPT_PREFIX` と `gas/Code.gs` の `RECEIPT_PREFIX` |

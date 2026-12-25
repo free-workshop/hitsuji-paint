@@ -18,9 +18,9 @@
 const SHEET_NAME = '応募一覧';
 const RECEIPT_PREFIX = 'H';   // index.html の CONFIG.RECEIPT_PREFIX とそろえる
 
-// 応募締切（日本時間）。締切後の送信はエラーにします（通信の遅延分として10分の猶予あり）
-const DEADLINE = new Date('2026-12-31T23:59:59+09:00');
-const GRACE_MINUTES = 10;
+// 応募締切（日本時間）。この時刻以降の送信はエラーにします（猶予なし）
+const DEADLINE = new Date('2027-01-03T18:30:00+09:00');
+const GRACE_MINUTES = 0;
 
 const DAYS = [['1/1', '金'], ['1/2', '土'], ['1/3', '日']];
 const TIMES = ['10:30〜11:30', '11:30〜12:30', '12:30〜13:30', '13:30〜14:30', '14:30〜15:30', '15:30〜16:30', '16:30〜17:30', '17:30〜18:30'];
@@ -64,7 +64,7 @@ function doPost(e) {
   if (data.website) return json_({ ok: true, receiptNo: '----' });
 
   // 締切
-  if (Date.now() > DEADLINE.getTime() + GRACE_MINUTES * 60 * 1000) {
+  if (Date.now() >= DEADLINE.getTime() + GRACE_MINUTES * 60 * 1000) {
     return json_({ ok: false, message: '応募受付は終了しました。' });
   }
 

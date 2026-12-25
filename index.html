@@ -375,7 +375,6 @@ footer small{display:block;margin-top:10px;opacity:.7}
           <dt>会場</dt><dd><span class="p">テルル</span><span class="p">そよらひたち野うしく店</span><small><span class="p">茨城県牛久市ひたち野東1-23-1</span><span class="p">（そよらひたち野うしく内）</span></small><a class="maplink" href="https://www.google.com/maps/search/?api=1&query=%E3%81%9D%E3%82%88%E3%82%89%E3%81%B2%E3%81%9F%E3%81%A1%E9%87%8E%E3%81%86%E3%81%97%E3%81%8F" target="_blank" rel="noopener">地図を開く ↗</a></dd>
           <dt>参加費</dt><dd>無料<small>完成品はお持ち帰りいただけます</small></dd>
           <dt>応募方法</dt><dd><span class="p">このページの</span><span class="p">応募フォームから</span><span class="p">事前に</span><span class="p">お申し込みください</span><small><span class="p">各時間枠の</span><span class="p">応募状況により</span><span class="p">抽選とさせていただく</span><span class="p">場合があります</span></small></dd>
-          <dt>応募締切</dt><dd><span class="p">2026年</span><span class="p">12月31日（木）</span><span class="p">23:59</span></dd>
         </dl>
       </div>
       <div class="notice">
@@ -534,8 +533,8 @@ const CONFIG = {
   // Google Apps Script の「ウェブアプリURL」を貼り付け（末尾が /exec）
   // 空のままだと「テストモード」で動き、送信しても保存されません
   GAS_URL: 'https://script.google.com/macros/s/AKfycbxeE8ffClzUZpm06Oq7XiNIr54eXQfHhIpO9_r2ZhnfAOBA6gb29PJ883F6-AodWJ2v/exec',
-  // 応募締切（日本時間）。過ぎるとフォームが「受付終了」表示になります
-  DEADLINE: '2026-12-31T23:59:59+09:00',
+  // 応募締切（日本時間）。この時刻になった瞬間にフォームが「受付終了」表示になります（ページには締切日を表示しない）
+  DEADLINE: '2027-01-03T18:30:00+09:00',
   // 受付番号の頭文字（GAS側の RECEIPT_PREFIX とそろえる）
   RECEIPT_PREFIX: 'H'
 };
@@ -798,6 +797,7 @@ function renderConfirm(){
 
 /* ===== 送信 ===== */
 async function submit(){
+  if (checkDeadline()) return;
   for (let q = 1; q <= TOTAL_Q; q++) { const m = validate(q); if (m) { show(q); setErr(m); return; } }
   sending = true;
   const btn = $('#nextBtn');
@@ -831,6 +831,7 @@ async function submit(){
     $('#doneArea').hidden = false;
     $('#formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch (e) {
+    if (checkDeadline()) return;
     const msg = e.name === 'AbortError' ? '通信がタイムアウトしました。' : (e.message && !/fetch|network|JSON/i.test(e.message) ? e.message : '通信エラーが発生しました。');
     setErr(msg + ' 電波の良い場所で、もう一度「この内容で応募する」を押してください。');
     btn.disabled = false; btn.textContent = 'この内容で応募する';
@@ -841,7 +842,7 @@ async function submit(){
 
 /* ===== 締切 ===== */
 function checkDeadline(){
-  if (CONFIG.DEADLINE && Date.now() > new Date(CONFIG.DEADLINE).getTime()) {
+  if (CONFIG.DEADLINE && Date.now() >= new Date(CONFIG.DEADLINE).getTime()) {
     $('#formArea').hidden = true;
     $('#closedArea').hidden = false;
     document.querySelectorAll('.cta').forEach(a => a.textContent = '応募受付は終了しました');
@@ -870,7 +871,14 @@ function checkDeadline(){
 renderSlots();
 renderCounts();
 renderCarriers();
-if (!checkDeadline()) show(1, false);
+if (!checkDeadline()) {
+  show(1, false);
+  // ページを開いたままでも、締切の時刻になったら受付終了に切り替える（送信中・応募完了後は切り替えない）
+  const timer = setInterval(() => {
+    if (!$('#doneArea').hidden) { clearInterval(timer); return; }
+    if (!sending && checkDeadline()) clearInterval(timer);
+  }, 1000);
+}
 </script>
 </body>
 </html>
